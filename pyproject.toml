@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "pulse-iot"
 version = "0.1.0"
 description = "Sistema de Telemetría y Control IoT Industrial 100% Python (MQTT + FastAPI + Streamlit)"
+readme = "README.md"
 requires-python = ">=3.11"
 authors = [
     { name = "Jaime Eduardo Janer Acevedo" }
