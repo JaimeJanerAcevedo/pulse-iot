@@ -1,0 +1,18 @@
+# Entorno virtual y caché Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Variables de entorno y bases de datos locales
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Documentos internos de guía (no subir al repositorio público)
+PROYECTO_IOT_INSTRUCCIONES.md
+
