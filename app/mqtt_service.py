@@ -288,6 +288,10 @@ class MQTTService:
                 self.processor.process_telemetry(telemetry)
 
             elif channel == "status":
+                # En la especificación MQTT, un payload vacío (0 bytes) en un topic
+                # retenido indica borrado administrativo del Retained Message.
+                if not raw_text:
+                    return
                 status = DeviceStatus.model_validate_json(raw_text)
                 self._ensure_matching_device(topic_device_id, status.device_id)
                 self.db.upsert_device_status(status)
