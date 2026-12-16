@@ -18,6 +18,7 @@ import socket
 import subprocess
 import sys
 import time
+import webbrowser
 
 import httpx
 
@@ -128,7 +129,9 @@ def main() -> int:
         processes.append(("Simulador ESP32", sim_proc))
 
         # 3. Dashboard interactivo Streamlit
-        headless = "true" if (args.no_browser or args.smoke_test) else "false"
+        # Usamos `--server.headless true` + `stdin=DEVNULL` para que Streamlit jamás se
+        # bloquee pidiendo correo de bienvenida ("Welcome to Streamlit! Email:") en una
+        # máquina nueva, y abrimos el navegador nosotros mismos cuando ya esté listo.
         dash_url = f"http://127.0.0.1:{args.dashboard_port}"
         dash_cmd = [
             python_exe,
@@ -141,17 +144,24 @@ def main() -> int:
             "--server.port",
             str(args.dashboard_port),
             "--server.headless",
-            headless,
+            "true",
             "--browser.gatherUsageStats",
             "false",
         ]
         print(f"[3/3] Iniciando Dashboard Streamlit en {dash_url} ...")
-        dash_proc = subprocess.Popen(dash_cmd, env=env)
+        dash_proc = subprocess.Popen(
+            dash_cmd,
+            env=env,
+            stdin=subprocess.DEVNULL,
+        )
         processes.append(("Streamlit Dashboard", dash_proc))
 
         if not wait_for_http_ok(f"{dash_url}/_stcore/health", timeout_s=20.0):
             print("[ERROR] Streamlit no respondió a tiempo en /_stcore/health.")
             return 1
+
+        if not (args.no_browser or args.smoke_test):
+            webbrowser.open(dash_url)
 
         print("\n" + "=" * 68)
         print("  PULSE-IOT EN EJECUCIÓN (100% PYTHON)")

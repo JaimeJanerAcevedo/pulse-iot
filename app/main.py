@@ -108,6 +108,20 @@ def _register_routes(application: FastAPI) -> None:
     """Registra todos los endpoints HTTP/REST bajo el prefijo `/api/v1`."""
 
     @application.get(
+        "/",
+        tags=["Observabilidad"],
+        summary="Punto de entrada informativo de la API Pulse-IoT",
+    )
+    def root_info() -> dict[str, str]:
+        """Devuelve enlaces útiles cuando se abre la raíz HTTP en un navegador."""
+        return {
+            "service": "Pulse-IoT Industrial Telemetry & Control API",
+            "docs_url": "/docs",
+            "health_url": "/api/v1/health",
+            "devices_url": "/api/v1/devices",
+        }
+
+    @application.get(
         "/api/v1/health",
         response_model=HealthRead,
         tags=["Observabilidad"],
